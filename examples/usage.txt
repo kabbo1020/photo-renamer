@@ -1,0 +1,49 @@
+photo-renamer - usage examples
+==============================
+
+1) Preview a rename plan (dry run is the default, nothing changes):
+
+   python3 photo_renamer.py ~/Pictures/trip
+
+   [dry-run] IMG_4021.jpg -> 2024-06-15_001.jpg (date: exif 2024-06-15 18:42:10)
+   [dry-run] IMG_4022.jpg -> 2024-06-15_002.jpg (date: exif 2024-06-15 18:45:03)
+   [dry-run] screenshot.png -> 2024-06-16_003.png (date: mtime 2024-06-16 09:00:00)
+   Summary: scanned=3 planned=3 skipped=0 errors=0
+   Dry run only - no files changed. Re-run with --apply to rename.
+
+2) Apply the rename (writes a JSON undo log in the folder):
+
+   python3 photo_renamer.py ~/Pictures/trip --pattern "{date}_{seq:03d}" --apply
+
+   [renamed] IMG_4021.jpg -> 2024-06-15_001.jpg (date: exif 2024-06-15 18:42:10)
+   [renamed] IMG_4022.jpg -> 2024-06-15_002.jpg (date: exif 2024-06-15 18:45:03)
+   [renamed] screenshot.png -> 2024-06-16_003.png (date: mtime 2024-06-16 09:00:00)
+   Summary: scanned=3 renamed=3 skipped=0 errors=0
+   Undo log: /home/you/Pictures/trip/photo-renamer-undo-20261218-052701.json
+
+3) Undo a run and restore the original names:
+
+   python3 photo_renamer.py --undo ~/Pictures/trip/photo-renamer-undo-20261218-052701.json
+
+   [restored] 2024-06-16_003.png -> screenshot.png
+   [restored] 2024-06-15_002.jpg -> IMG_4022.jpg
+   [restored] 2024-06-15_001.jpg -> IMG_4021.jpg
+   Summary: restored=3 skipped=0
+
+4) Other useful combinations:
+
+   # Date + original name:
+   python3 photo_renamer.py ~/Pictures --pattern "{date}_{original}" --apply
+
+   # Recursive, JPEG only, with a prefix and full timestamp:
+   python3 photo_renamer.py ~/Pictures --recursive --ext jpg,jpeg \
+       --prefix vacation --pattern "{datetime}_{seq:03d}" --apply
+
+   # Start numbering at 100:
+   python3 photo_renamer.py ~/Pictures/trip --seq-start 100 --apply
+
+   # Machine-readable JSON plan (includes exif/mtime date source per file):
+   python3 photo_renamer.py ~/Pictures/trip --json
+
+Pattern placeholders: {date} {time} {datetime} {year} {month} {day}
+{seq} {seq:03d} {original} {ext}
